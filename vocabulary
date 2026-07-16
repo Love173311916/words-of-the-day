@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Log — 5 words a day</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --paper: #EFEADB;
+    --paper-2: #F7F3E7;
+    --card: #FCFAF2;
+    --ink: #26261F;
+    --ink-soft: #5B594C;
+    --line: #C9C2AB;
+    --green: #2F5233;
+    --green-soft: #DDE6DA;
+    --brick: #8B3A3A;
+    --brick-soft: #EEDBD7;
+    --gold: #A6824C;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(38,38,31,0.05) 1px, transparent 0);
+    background-size: 14px 14px;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    padding: 32px 16px 80px;
+  }
+  .wrap{ max-width: 720px; margin: 0 auto; }
+
+  .masthead{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px; margin-bottom: 22px;
+  }
+  .masthead h1{
+    font-family:'Source Serif 4', serif; font-weight:600; font-style:italic;
+    font-size: 30px; margin:0; letter-spacing: -0.3px;
+  }
+  .masthead .sub{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+    text-transform: uppercase; letter-spacing: 1px; margin-top:4px;
+  }
+  .stamp{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; text-align:right;
+    color: var(--brick); border: 1.5px solid var(--brick); border-radius: 4px;
+    padding: 6px 10px; transform: rotate(-2deg); line-height:1.4;
+  }
+  .stamp b{ display:block; font-size:15px; }
+
+  .row-stats{ display:flex; gap:10px; margin-bottom: 24px; flex-wrap:wrap; }
+  .stat{
+    flex:1; min-width:120px; background: var(--card); border:1px solid var(--line);
+    border-radius: 6px; padding: 10px 14px;
+  }
+  .stat .n{ font-family:'Source Serif 4', serif; font-size:22px; font-weight:600; }
+  .stat .l{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.6px; }
+
+  h2.section{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; text-transform:uppercase;
+    letter-spacing:1.5px; color: var(--ink-soft); margin: 30px 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  h2.section::after{ content:''; flex:1; height:1px; background: var(--line); }
+
+  .cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap:14px; }
+
+  .card{
+    position:relative; background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px 16px 14px; cursor:pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover{ transform: translateY(-2px); box-shadow: 0 4px 0 var(--line); }
+  .card::before{
+    content:''; position:absolute; top:10px; right:10px; width:7px; height:7px;
+    border-radius:50%; background: var(--gold);
+  }
+  .card .num{
+    font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-soft);
+    letter-spacing:1px;
+  }
+  .card .word{
+    font-family:'Source Serif 4', serif; font-size:22px; font-weight:600; margin: 6px 0 2px;
+  }
+  .card .ipa{ font-family:'IBM Plex Mono', monospace; font-size:12px; color: var(--green); display:inline-flex; align-items:center; gap:6px; }
+  .speak-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:50%; border:1px solid var(--green);
+    background:transparent; color:var(--green); cursor:pointer; font-size:11px; padding:0;
+    flex-shrink:0;
+  }
+  .speak-btn:hover{ background: var(--green-soft); }
+  .speak-btn.playing{ background: var(--green); color: var(--paper-2); }
+  .card .pos{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:10px;
+    color: var(--ink-soft); text-transform:uppercase; margin: 8px 0 6px; letter-spacing:0.5px;
+  }
+  .card .def{ font-size:14px; line-height:1.5; display:none; margin-bottom:6px; }
+  .card .ex{ font-size:13px; font-style:italic; color: var(--ink-soft); display:none; line-height:1.4; }
+  .card.open .def, .card.open .ex{ display:block; }
+  .card .hint{ font-size:11px; color: var(--gold); font-family:'IBM Plex Mono', monospace; }
+  .card.open .hint{ display:none; }
+
+  .collect-btn{
+    margin-top:12px; width:100%; padding:8px; border-radius:5px;
+    border: 1px solid var(--green); background: transparent; color: var(--green);
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.6px;
+    text-transform:uppercase; cursor:pointer;
+  }
+  .collect-btn.done{ background: var(--green); color: var(--paper-2); }
+  .collect-btn.done::before{ content: '✓ '; }
+
+  .quiz-box{
+    background: var(--card); border:1px solid var(--line); border-radius:8px; padding:18px;
+  }
+  .q-word{ font-family:'Source Serif 4', serif; font-size:20px; font-weight:600; margin-bottom:12px; }
+  .q-opts{ display:grid; gap:8px; }
+  .q-opt{
+    text-align:left; padding:10px 12px; border-radius:5px; border:1px solid var(--line);
+    background: var(--paper-2); font-size:13px; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .q-opt:hover{ border-color: var(--ink-soft); }
+  .q-opt.correct{ background: var(--green-soft); border-color: var(--green); }
+  .q-opt.wrong{ background: var(--brick-soft); border-color: var(--brick); }
+  .q-progress{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color: var(--ink-soft); margin-bottom:10px;
+  }
+  .q-done{ text-align:center; padding: 10px 0; }
+  .q-done .score{ font-family:'Source Serif 4', serif; font-size:28px; font-weight:600; }
+
+  .ledger{ font-family:'IBM Plex Mono', monospace; font-size:12px; }
+  .ledger-row{
+    display:flex; justify-content:space-between; padding: 7px 0; border-bottom: 1px dashed var(--line);
+    color: var(--ink-soft);
+  }
+  .ledger-row b{ color: var(--ink); font-weight:500; }
+
+  @media (max-width: 480px){
+    .masthead{ flex-direction:column; align-items:flex-start; gap:10px; }
+    .stamp{ align-self:flex-start; transform:rotate(-2deg); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1>Field Log</h1>
+      <div class="sub">a specimen a day, five at a time</div>
+    </div>
+    <div class="stamp" id="dayStamp">DAY <b id="dayNum">—</b></div>
+  </div>
+
+  <div class="row-stats">
+    <div class="stat"><div class="n" id="statStreak">0</div><div class="l">Day streak</div></div>
+    <div class="stat"><div class="n" id="statToday">0/5</div><div class="l">Collected today</div></div>
+    <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Total specimens</div></div>
+  </div>
+
+  <h2 class="section">Today's five</h2>
+  <div class="cards" id="cardGrid"></div>
+
+  <h2 class="section">Test yourself</h2>
+  <div class="quiz-box" id="quizBox"></div>
+
+  <h2 class="section">Ledger</h2>
+  <div class="ledger" id="ledger"><div class="ledger-row"><span>Loading…</span></div></div>
+
+</div>
+
+<script>
+const WORDS = [
+["ephemeral","adj","ɪˈfem.ər.əl","Lasting for a very short time.","The cherry blossoms are ephemeral, gone within a week."],
+["ubiquitous","adj","juːˈbɪk.wɪ.təs","Present or found everywhere.","Smartphones have become ubiquitous in daily life."],
+["candid","adj","ˈkæn.dɪd","Truthful and straightforward; frank.","She gave a candid answer about the delays."],
+["meticulous","adj","məˈtɪk.jə.ləs","Showing great attention to detail.","He kept meticulous records of every transaction."],
+["resilient","adj","rɪˈzɪl.i.ənt","Able to recover quickly from difficulty.","The community proved resilient after the flood."],
+["ambiguous","adj","æmˈbɪɡ.ju.əs","Open to more than one interpretation.","The instructions were ambiguous and confused everyone."],
+["arduous","adj","ˈɑːr.dʒu.əs","Involving great effort; difficult.","The hike up the ridge was arduous."],
+["benevolent","adj","bəˈnev.ə.lənt","Kind and generous.","The benevolent donor funded the new library."],
+["candor","n","ˈkæn.dɚ","Openness and honesty of expression.","I appreciated the candor of her feedback."],
+["diligent","adj","ˈdɪl.ɪ.dʒənt","Showing care and conscientious effort.","She was diligent about proofreading every draft."],
+["eloquent","adj","ˈel.ə.kwənt","Fluent and persuasive in speech or writing.","His eloquent speech moved the entire room."],
+["frugal","adj","ˈfruː.ɡəl","Sparing in the use of money or resources.","They lived a frugal life to save for the trip."],
+["gregarious","adj","ɡrɪˈɡer.i.əs","Sociable; fond of company.","Her gregarious nature made her popular at work."],
+["hindsight","n","ˈhaɪnd.saɪt","Understanding of a situation only after it happened.","In hindsight, we should have left earlier."],
+["indifferent","adj","ɪnˈdɪf.ər.ənt","Having no particular interest or sympathy.","He seemed indifferent to the outcome of the game."],
+["jubilant","adj","ˈdʒuː.bɪ.lənt","Feeling great happiness and triumph.","The team was jubilant after winning the final."],
+["lucid","adj","ˈluː.sɪd","Expressed clearly; easy to understand.","She gave a lucid explanation of the tax rules."],
+["mundane","adj","mʌnˈdeɪn","Lacking excitement; ordinary.","Filing paperwork is a mundane part of the job."],
+["notion","n","ˈnoʊ.ʃən","A general idea or belief.","She had a vague notion of what she wanted to build."],
+["obsolete","adj","ˌɑːb.səˈliːt","No longer produced or used; out of date.","The old software became obsolete after the update."],
+["pragmatic","adj","præɡˈmæt.ɪk","Dealing with things sensibly and realistically.","He took a pragmatic approach to solving the budget issue."],
+["quandary","n","ˈkwɑːn.dri","A state of uncertainty over what to do.","She was in a quandary about which offer to accept."],
+["reticent","adj","ˈret.ɪ.sənt","Not revealing thoughts or feelings readily.","He was reticent about his plans for the move."],
+["scrutinize","v","ˈskruː.tə.naɪz","To examine closely and carefully.","The auditors scrutinized every line of the report."],
+["tenacious","adj","təˈneɪ.ʃəs","Holding firmly to a course of action.","Her tenacious effort finally paid off in the interview."],
+["unprecedented","adj","ʌnˈpres.ə.den.tɪd","Never done or known before.","The storm caused unprecedented damage to the coast."],
+["versatile","adj","ˈvɝː.sə.təl","Able to adapt to many different functions.","This tool is versatile enough for beginners and pros."],
+["wary","adj","ˈwer.i","Feeling cautious about possible dangers.","Be wary of offers that sound too good to be true."],
+["zealous","adj","ˈzel.əs","Showing great energy for a cause.","The zealous volunteers worked all weekend on the shelter."],
+["adept","adj","əˈdept","Very skilled or proficient at something.","She's adept at troubleshooting hardware issues."],
+["banal","adj","bəˈnæl","So lacking in originality as to be boring.","The dialogue in the film felt banal and predictable."],
+["coherent","adj","koʊˈhɪr.ənt","Logical and consistent; easy to follow.","He gave a coherent summary of the whole project."],
+["daunting","adj","ˈdɔːn.tɪŋ","Seeming difficult to deal with; intimidating.","Moving to a new country was a daunting task."],
+["empirical","adj","ɪmˈpɪr.ɪ.kəl","Based on observation or experiment, not theory.","The study relies on empirical data from field tests."],
+["fastidious","adj","fæˈstɪd.i.əs","Very attentive to detail; hard to please.","He was fastidious about how the shelves were organized."],
+["genuine","adj","ˈdʒen.ju.ɪn","Truly what it is said to be; sincere.","Her gratitude sounded genuine, not rehearsed."],
+["hypothesis","n","haɪˈpɑː.θə.sɪs","A proposed explanation based on limited evidence.","The team tested their hypothesis with a small pilot study."],
+["impartial","adj","ɪmˈpɑːr.ʃəl","Treating all sides equally; not biased.","The judge remained impartial throughout the trial."],
+["juxtapose","v","ˈdʒʌk.stə.poʊz","To place things side by side for contrast.","The exhibit juxtaposes old photographs with modern ones."],
+["keen","adj","kiːn","Having a strong interest or enthusiasm.","She's keen on learning a new instrument this year."],
+["latent","adj","ˈleɪ.tənt","Existing but not yet developed or visible.","The training revealed a latent talent for public speaking."],
+["myriad","adj","ˈmɪr.i.əd","A very large number of.","There are myriad ways to approach the same problem."],
+["novice","n","ˈnɑː.vɪs","A person new to a skill or job.","As a novice cook, she started with simple recipes."],
+["ostensible","adj","ɑːˈsten.sə.bəl","Stated as the reason but perhaps not real.","The ostensible goal was efficiency, though budget mattered more."],
+["plausible","adj","ˈplɑː.zə.bəl","Seeming reasonable or probable.","His explanation for the delay was plausible."],
+["quaint","adj","kweɪnt","Attractively unusual or old-fashioned.","They stayed in a quaint cottage by the lake."],
+["robust","adj","roʊˈbʌst","Strong and healthy; sturdy.","The bridge was built with a robust steel frame."],
+["skeptical","adj","ˈskep.tɪ.kəl","Not easily convinced; having doubts.","She remained skeptical of the get-rich-quick scheme."],
+["thorough","adj","ˈθɝː.oʊ","Complete with attention to every detail.","He did a thorough review before submitting the report."],
+["utilize","v","ˈjuː.tə.laɪz","To make practical use of.","The team utilized every resource available to them."],
+["vivid","adj","ˈvɪv.ɪd","Producing powerful, clear images in the mind.","She gave a vivid description of the old market."],
+["whimsical","adj","ˈwɪm.zɪ.kəl","Playfully quaint or fanciful.","The book has a whimsical tone that appeals to kids."],
+["yield","v","jiːld","To produce or give way to something.","The negotiations finally began to yield results."],
+["zenith","n","ˈziː.nɪθ","The time when something is most powerful or successful.","The band reached its zenith in the early 2000s."],
+["abstain","v","əbˈsteɪn","To choose not to do something.","He decided to abstain from voting on the motion."],
+["brevity","n","ˈbrev.ə.ti","The quality of using few words.","The editor praised the brevity of her writing."],
+["credible","adj","ˈkred.ə.bəl","Able to be believed; convincing.","The witness gave a credible account of the accident."],
+["deft","adj","deft","Neatly skillful and quick in movement.","With a deft touch, she repaired the torn seam."],
+["endure","v","ɪnˈdʊr","To suffer something difficult without giving up.","The crew had to endure freezing temperatures for weeks."],
+["fickle","adj","ˈfɪk.əl","Changing frequently, especially in loyalties.","The weather here is fickle, sunny one hour and stormy the next."],
+["gauge","v","ɡeɪdʒ","To estimate or measure something.","We ran a survey to gauge customer satisfaction."],
+["hasten","v","ˈheɪ.sən","To move or act quickly.","She hastened to finish the report before the meeting."],
+["inevitable","adj","ɪˈnev.ə.tə.bəl","Certain to happen; unavoidable.","Given the trend, a price increase seemed inevitable."],
+["jargon","n","ˈdʒɑːr.ɡən","Special words used by a particular group.","The manual was full of technical jargon."],
+["knack","n","næk","A special skill at doing something.","He has a knack for fixing things quickly."],
+["lament","v","ləˈment","To express sorrow or regret about something.","She lamented the loss of the old neighborhood cafe."],
+["mitigate","v","ˈmɪt.ɪ.ɡeɪt","To make something less severe or serious.","New drainage was added to mitigate flood risk."],
+["nuance","n","ˈnuː.ɑːns","A subtle difference in meaning or expression.","The translator captured every nuance of the original text."],
+["oblivious","adj","əˈblɪv.i.əs","Not aware of what is happening around one.","He was oblivious to the noise outside his window."],
+["prudent","adj","ˈpruː.dənt","Acting with care and thought for the future.","It was prudent to save part of the bonus."],
+["quell","v","kwel","To put an end to something, often forcefully.","The manager stepped in to quell the disagreement."],
+["rigorous","adj","ˈrɪɡ.ər.əs","Extremely thorough and careful.","The product went through rigorous testing before launch."]
+];
+
+const SET_SIZE = 5;
+const totalSets = Math.floor(WORDS.length / SET_SIZE);
+const EPOCH = new Date(2026,0,1).getTime();
+const dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
+const setIndex = ((dayIndex % totalSets) + totalSets) % totalSets;
+const todaysWords = WORDS.slice(setIndex*SET_SIZE, setIndex*SET_SIZE + SET_SIZE);
+const todayKey = new Date().toISOString().slice(0,10);
+
+let state = { collected: {}, days: {}, lastDate: null, streak: 0 };
+
+function wordId(w){ return w[0]; }
+
+async function loadState(){
+  try{
+    const r = await window.storage.get('vocab-progress');
+    if(r && r.value) state = JSON.parse(r.value);
+  }catch(e){ /* no saved state yet */ }
+  applyStreak();
+  render();
+}
+
+function applyStreak(){
+  const oneDay = 86400000;
+  if(!state.lastDate){ return; }
+  const last = new Date(state.lastDate).getTime();
+  const today = new Date(todayKey).getTime();
+  const diff = Math.round((today - last)/oneDay);
+  if(diff > 1){ state.streak = 0; }
+}
+
+async function saveState(){
+  try{ await window.storage.set('vocab-progress', JSON.stringify(state)); }
+  catch(e){ console.error('save failed', e); }
+}
+
+function toggleCollect(id){
+  if(!state.days[todayKey]) state.days[todayKey] = [];
+  const list = state.days[todayKey];
+  const idx = list.indexOf(id);
+  if(idx >= 0){
+    list.splice(idx,1);
+    delete state.collected[id];
+  } else {
+    list.push(id);
+    state.collected[id] = todayKey;
+    if(list.length === SET_SIZE && state.lastDate !== todayKey){
+      state.streak = (state.lastDate === prevDateStr()) ? state.streak + 1 : 1;
+      state.lastDate = todayKey;
+    }
+  }
+  saveState();
+  render();
+}
+
+function prevDateStr(){
+  const d = new Date(); d.setDate(d.getDate()-1);
+  return d.toISOString().slice(0,10);
+}
+
+function render(){
+  document.getElementById('dayNum').textContent = String(dayIndex).padStart(4,'0');
+  const collectedToday = (state.days[todayKey]||[]).length;
+  document.getElementById('statToday').textContent = collectedToday + '/' + SET_SIZE;
+  document.getElementById('statStreak').textContent = state.streak || 0;
+  document.getElementById('statTotal').textContent = Object.keys(state.collected).length;
+
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  todaysWords.forEach((w,i)=>{
+    const [word,pos,ipa,def,ex] = w;
+    const id = wordId(w);
+    const done = (state.days[todayKey]||[]).includes(id);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="num">SPECIMEN ${String(setIndex*SET_SIZE+i+1).padStart(3,'0')}</div>
+      <div class="word">${word}</div>
+      <div class="ipa">/${ipa}/ <button class="speak-btn" data-word="${word}" aria-label="Hear pronunciation">&#9658;</button></div>
+      <span class="pos">${pos}</span>
+      <div class="hint">tap to reveal</div>
+      <div class="def">${def}</div>
+      <div class="ex">"${ex}"</div>
+      <button class="collect-btn ${done?'done':''}">${done?'collected':'mark collected'}</button>
+    `;
+    card.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('collect-btn')) return;
+      card.classList.toggle('open');
+    });
+    card.querySelector('.speak-btn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      speak(word, card.querySelector('.speak-btn'));
+    });
+    card.querySelector('.collect-btn').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      toggleCollect(id);
+      render();
+    });
+    grid.appendChild(card);
+  });
+
+  renderLedger();
+}
+
+function speak(word, btn){
+  if(!('speechSynthesis' in window)){
+    if(btn) btn.title = 'Speech not supported in this browser';
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(word);
+  utter.rate = 0.85;
+  utter.lang = 'en-US';
+  if(btn){
+    btn.classList.add('playing');
+    utter.onend = ()=> btn.classList.remove('playing');
+    utter.onerror = ()=> btn.classList.remove('playing');
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+function renderLedger(){
+  const el = document.getElementById('ledger');
+  const dates = Object.keys(state.days).sort().reverse().slice(0,10);
+  if(dates.length === 0){
+    el.innerHTML = '<div class="ledger-row"><span>No entries yet — collect today\'s words to start the log.</span></div>';
+    return;
+  }
+  el.innerHTML = dates.map(d=>{
+    const n = state.days[d].length;
+    return `<div class="ledger-row"><span>${d}</span><b>${n}/${SET_SIZE} collected</b></div>`;
+  }).join('');
+}
+
+// Quiz
+let quizState = { idx:0, score:0, options:[] };
+
+function buildQuizOptions(correctWord){
+  const pool = WORDS.filter(w=>w[0] !== correctWord[0]);
+  const distractors = [];
+  while(distractors.length < 3){
+    const cand = pool[Math.floor(Math.random()*pool.length)];
+    if(!distractors.includes(cand)) distractors.push(cand);
+  }
+  const opts = [correctWord, ...distractors].map(w=>w[3]);
+  return opts.sort(()=>Math.random()-0.5);
+}
+
+function renderQuiz(){
+  const box = document.getElementById('quizBox');
+  if(quizState.idx >= todaysWords.length){
+    box.innerHTML = `<div class="q-done"><div class="score">${quizState.score}/${todaysWords.length}</div><div style="color:var(--ink-soft);font-size:13px;margin-top:6px;">correct matches</div><button class="collect-btn" style="margin-top:14px;border-color:var(--gold);color:var(--gold);" id="quizRestart">try again</button></div>`;
+    document.getElementById('quizRestart').addEventListener('click', ()=>{ quizState = {idx:0,score:0,options:[]}; renderQuiz(); });
+    return;
+  }
+  const w = todaysWords[quizState.idx];
+  const opts = buildQuizOptions(w);
+  box.innerHTML = `
+    <div class="q-progress">word ${quizState.idx+1} of ${todaysWords.length}</div>
+    <div class="q-word">${w[0]} <button class="speak-btn" aria-label="Hear pronunciation">&#9658;</button></div>
+    <div class="q-opts">${opts.map(o=>`<button class="q-opt" data-def="${encodeURIComponent(o)}">${o}</button>`).join('')}</div>
+  `;
+  box.querySelector('.q-word .speak-btn').addEventListener('click', ()=> speak(w[0], box.querySelector('.q-word .speak-btn')));
+  box.querySelectorAll('.q-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const chosen = decodeURIComponent(btn.dataset.def);
+      const correct = w[3];
+      box.querySelectorAll('.q-opt').forEach(b=>{
+        const d = decodeURIComponent(b.dataset.def);
+        if(d === correct) b.classList.add('correct');
+        else if(d === chosen) b.classList.add('wrong');
+        b.disabled = true;
+      });
+      if(chosen === correct) quizState.score++;
+      setTimeout(()=>{ quizState.idx++; renderQuiz(); }, 700);
+    });
+  });
+}
+
+loadState();
+renderQuiz();
+</script>
+</body>
+</html>
